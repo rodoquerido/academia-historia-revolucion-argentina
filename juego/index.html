@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academia de Historia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* las fuentes pixeladas no traen ✓ ✗ ★ ▶ ♥…: esos caracteres salen de una fuente del sistema */
+@font-face{font-family:"Sym";src:local("Apple Symbols"),local("Segoe UI Symbol"),local("Noto Sans Symbols 2"),local("DejaVu Sans");
+  unicode-range:U+2190-21FF,U+2500-25FF,U+2600-26FF,U+2700-27BF}
+:root{
+  --bg:#12100e; --wood:#5a3a22; --wood2:#3b2615; --gold:#e8c170; --cream:#f3e6c4;
+  --panel:#1a1630; --panel2:#241e42; --line:#3b3366; --red:#ff5d52; --green:#6fe37a; --blue:#7cc4ff;
+  --pix:"Sym", "Press Start 2P", monospace; --txt:"Sym", "Pixelify Sans", "VT323", monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--cream)}
+body{
+  font-family:var(--txt); font-size:20px; min-height:100vh;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.025) 75%),
+    linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.025) 75%);
+  background-size:16px 16px; background-position:0 0, 8px 8px;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:12px 16px 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.logo{font-family:var(--pix);font-size:13px;color:var(--gold);letter-spacing:1px;text-shadow:2px 2px 0 #000;line-height:1.6}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{font-family:var(--pix);font-size:10px;color:var(--cream);background:var(--wood2);border:0;padding:8px 10px;cursor:pointer;
+  box-shadow:inset -3px -3px 0 rgba(0,0,0,.45), inset 3px 3px 0 rgba(255,255,255,.12), 0 0 0 3px #000;text-decoration:none}
+.tbtn:hover{background:var(--wood)}
+
+/* ---------- ESCENARIO ---------- */
+.frame{padding:8px;background:var(--wood);box-shadow:0 0 0 4px #000, inset 0 0 0 4px var(--wood2), 8px 8px 0 4px rgba(0,0,0,.5)}
+.stage{position:relative;background:#000}
+.pic{position:relative;overflow:hidden;aspect-ratio:2752/1536;container-type:inline-size}
+.pic img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.stage.shake{animation:shake .35s steps(3)}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-6px,0)}75%{transform:translate(6px,0)}}
+
+.side{position:absolute;left:56%;right:4%;top:40%;bottom:23%;background:rgba(14,10,8,.88);
+  box-shadow:0 0 0 .35cqw #000, inset 0 0 0 .35cqw var(--gold);padding:1.2cqw 1.6cqw;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;gap:.6cqw;opacity:0;transform:scale(.96);transition:opacity .25s, transform .25s;overflow:hidden}
+.side.on{opacity:1;transform:none}
+.side .k{font-family:var(--pix);font-size:1.25cqw;color:var(--gold);line-height:1.6}
+.side .big{font-family:var(--pix);font-size:4.4cqw;color:#fff;text-shadow:.3cqw .3cqw 0 #000;line-height:1.1}
+.side .t{font-family:var(--txt);font-size:2.2cqw;color:var(--cream);line-height:1.1}
+.side .stamp{font-family:var(--pix);font-size:1.6cqw;padding:.6cqw 1cqw;border:.35cqw solid currentColor;transform:rotate(-6deg);margin-top:.4cqw}
+.side .ok{color:var(--green)}.side .bad{color:var(--red)}
+.side .row{display:flex;gap:1cqw;flex-wrap:wrap;justify-content:center}
+.side .chip{font-family:var(--txt);font-size:1.9cqw;background:#2a1d14;padding:.2cqw .8cqw;box-shadow:0 0 0 .25cqw #000}
+
+/* cuadro de diálogo, debajo de la imagen */
+.dialog{position:relative;background:#0b0b0b;box-shadow:inset 0 0 0 3px var(--gold);padding:12px 18px 26px;min-height:104px;margin-top:8px;cursor:pointer}
+.dialog .name{font-family:var(--pix);font-size:11px;color:var(--gold);margin-bottom:8px}
+.dialog .txt{font-family:var(--txt);font-size:24px;line-height:1.25;color:#fff;min-height:1.25em}
+.dialog .more{position:absolute;right:14px;bottom:8px;font-family:var(--pix);font-size:11px;color:var(--gold);animation:blink .8s steps(2) infinite;display:none}
+.dialog.done .more{display:block}
+@keyframes blink{50%{opacity:0}}
+
+/* botones */
+.choices{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px 0 4px;min-height:10px}
+.btn{font-family:var(--pix);font-size:12px;line-height:1.5;color:#1b1410;background:var(--gold);border:0;padding:12px 16px;cursor:pointer;
+  box-shadow:inset -4px -4px 0 #a9813a, inset 4px 4px 0 #fff2c2, 0 0 0 4px #000, 6px 6px 0 4px rgba(0,0,0,.5)}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translate(3px,3px);box-shadow:inset -4px -4px 0 #a9813a, inset 4px 4px 0 #fff2c2, 0 0 0 4px #000}
+.btn.alt{background:#c9b48a}
+.btn.danger{background:#e0705f;box-shadow:inset -4px -4px 0 #9b3a2e, inset 4px 4px 0 #ffc2b8, 0 0 0 4px #000, 6px 6px 0 4px rgba(0,0,0,.5)}
+.btn:focus-visible,.tbtn:focus-visible,.op:focus-visible{outline:3px dashed #fff;outline-offset:5px}
+.name-in{font-family:var(--pix);font-size:13px;padding:12px;background:#111;color:#fff;border:0;box-shadow:0 0 0 4px #000, inset 0 0 0 3px var(--gold);width:min(320px,100%)}
+
+/* ---------- HOJA DE PRUEBA (estilo videojuego) ---------- */
+.sheet{display:none;margin-top:24px;background:var(--panel);color:#ece8ff;padding:24px 26px 30px;position:relative;
+  box-shadow:0 0 0 4px #000, inset 0 0 0 4px var(--gold), inset 0 0 0 8px #000, 10px 10px 0 4px rgba(0,0,0,.45)}
+.sheet.on{display:block}
+.exhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:4px dashed var(--line);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+.exhead .ttl{font-family:var(--pix);font-size:14px;color:var(--gold);line-height:1.7;text-shadow:3px 3px 0 #000}
+.exhead .sub{font-size:19px;color:#bfb6ee;margin-top:4px}
+.exhead .sub b{color:var(--blue)}
+.exhead .badge{font-family:var(--pix);font-size:10px;color:#000;background:var(--gold);padding:8px 10px;box-shadow:0 0 0 3px #000;line-height:1.6}
+.exhead .badge.epic{background:linear-gradient(90deg,#ff5d52,#e8c170,#6fe37a,#7cc4ff,#c58bff);animation:epic 2s linear infinite;background-size:200% 100%}
+@keyframes epic{to{background-position:200% 0}}
+.qcard{background:var(--panel2);padding:16px 18px 18px;margin:0 0 18px;box-shadow:0 0 0 3px #000, inset 0 0 0 2px var(--line)}
+.qcard .qn{font-family:var(--pix);font-size:11px;color:var(--gold);margin-bottom:8px}
+.qcard .qt{font-size:22px;line-height:1.3;margin-bottom:14px;font-weight:600}
+.ops{display:grid;gap:10px}
+.op{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;font-family:var(--txt);font-size:19px;line-height:1.3;color:#ece8ff;
+  background:#14112a;border:0;padding:10px 12px;cursor:pointer;box-shadow:0 0 0 3px #000, inset 0 0 0 2px #2e2852}
+.op:hover{background:#1f1a40}
+.op .n{font-family:var(--pix);font-size:12px;color:#000;background:#bfb6ee;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 2px #000}
+.op.sel{background:#2b2560;box-shadow:0 0 0 3px #000, inset 0 0 0 3px var(--gold)}
+.op.sel .n{background:var(--gold)}
+.op:disabled{cursor:default}
+.submit{display:flex;justify-content:center;margin-top:24px}
+
+/* ---------- CORRECCIÓN ---------- */
+.res{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-bottom:4px dashed var(--line);padding-bottom:16px;margin-bottom:12px}
+.notaBox{font-family:var(--pix);font-size:28px;color:var(--red);border:5px solid var(--red);padding:12px 16px;transform:rotate(-4deg);text-shadow:3px 3px 0 #000;background:#000}
+.notaBox.ok{color:var(--green);border-color:var(--green)}
+.res .info{flex:1;min-width:200px}
+.res .info .st{font-family:var(--pix);font-size:12px;margin-bottom:8px;line-height:1.6}
+.res .info .sm{font-size:19px;color:#bfb6ee}
+.sec{font-family:var(--pix);font-size:12px;color:var(--gold);margin:22px 0 12px;line-height:1.6}
+.citem{background:var(--panel2);padding:12px 14px;margin:0 0 14px;box-shadow:0 0 0 3px #000;border-left:8px solid var(--red)}
+.citem.good{border-left-color:var(--green)}
+.citem .h{font-size:20px;font-weight:600;margin-bottom:6px}
+.citem .h .mk{font-family:var(--pix);font-size:10px;margin-right:8px}
+.mk.g{color:var(--green)} .mk.b{color:var(--red)}
+.citem .line{font-size:19px;margin:4px 0}
+.citem .yours{color:#ffb3ad;text-decoration:line-through;text-decoration-color:var(--red)}
+.citem .fix{color:var(--green);font-weight:700}
+.citem .felipe{color:var(--gold);font-style:italic}
+.citem .why{font-size:18.5px;color:#d9d3ff;margin-top:6px;background:#14112a;padding:8px 10px}
+.citem .why b{color:var(--blue)}
+details.good-list summary{cursor:pointer;font-family:var(--pix);font-size:11px;color:var(--green);margin:10px 0;line-height:1.6}
+
+/* ---------- FESTEJO ---------- */
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-4%;width:1.1cqw;height:1.1cqw;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(62cqw) rotate(540deg)}}
+.hearts i{position:absolute;bottom:20%;font-size:3cqw;animation:up 2.4s ease-out forwards;color:#ff6b9a;text-shadow:.2cqw .2cqw 0 #000}
+@keyframes up{to{transform:translateY(-35cqw);opacity:0}}
+
+@media (max-width:720px){
+  body{font-size:18px}
+  .side{top:44%;bottom:6%;left:50%;right:3%}
+  .side .k{font-size:2cqw}.side .t{font-size:3.2cqw}.side .chip{font-size:3cqw}.side .big{font-size:6.5cqw}.side .stamp{font-size:2.4cqw}
+  .dialog .txt{font-size:21px}
+  .sheet{padding:18px 14px 24px}
+  .qcard{padding:12px 12px 14px}
+  .qcard .qt{font-size:20px}
+  .op{font-size:18px}
+  .btn{font-size:10px;padding:11px 12px}
+  .exhead .ttl{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">★ ACADEMIA DE HISTORIA · REVOLUCIÓN ARGENTINA</div>
+    <div class="tools">
+      <button class="tbtn" id="snd" title="Sonido">♪ ON</button>
+      <a class="tbtn" href="pruebas.html" target="_blank">PRUEBAS</a>
+      <button class="tbtn" id="reset" title="Volver al inicio">↺ INICIO</button>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="stage" id="stage">
+      <div class="pic" id="pic">
+        <img class="bg" id="imgA" src="img/basico.jpg" alt="El profesor Felipe Viña frente a la Academia de Historia">
+        <div class="side" id="side"></div>
+      </div>
+    </div>
+    <div class="dialog" id="dialog">
+      <div class="name">PROF. FELIPE VIÑA</div>
+      <div class="txt" id="txt" aria-live="polite"></div>
+      <div class="more">▼</div>
+    </div>
+  </div>
+  <div class="choices" id="choices"></div>
+
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<!-- precarga -->
+<div style="display:none" aria-hidden="true">
+  <img src="img/contento.jpg" alt=""><img src="img/enojado.jpg" alt="">
+  <img src="img/sirve.jpg" alt=""><img src="img/toma.jpg" alt=""><img src="img/vacia.jpg" alt=""><img src="img/festejo2.jpg" alt="">
+  <img src="img/baila.jpg" alt=""><img src="img/abrazo.jpg" alt=""><img src="img/beso1.jpg" alt=""><img src="img/beso2.jpg" alt="">
+</div>
+
+<script src="pruebas.js"></script>
+<script src="logica.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

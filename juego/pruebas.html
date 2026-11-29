@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas Revolución Argentina</title>
+<style>
+:root{--ink:#1a1a1a;--paper:#fff;--bg:#e9e4d6;--red:#b42a24;--green:#1f7a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14.5px;line-height:1.45}
+.bar{position:sticky;top:0;background:#1b1410;color:#f3e6c4;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;z-index:2}
+.bar b{font-family:monospace;letter-spacing:1px}
+.bar label{cursor:pointer}
+.bar button{font:inherit;padding:6px 12px;cursor:pointer}
+.page{background:var(--paper);max-width:820px;margin:20px auto;padding:28px 38px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.head{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #333;padding-bottom:6px;margin-bottom:12px;flex-wrap:wrap}
+.head .t{font-weight:bold;text-decoration:underline}
+.num{color:var(--red);font-weight:bold;font-size:18px}
+.q{margin:0 0 12px;break-inside:avoid}
+.q .qt{font-weight:bold}
+.q ol{margin:4px 0 0 22px;padding:0}
+.q li.ok{}
+body.keys .q li.ok{color:var(--green);font-weight:bold}
+body.keys .q li.ok::after{content:"  ✓"}
+.expl{display:none;color:var(--green);font-size:13.5px;margin:3px 0 0 22px}
+body.keys .expl{display:block}
+@media (max-width:640px){.page{padding:18px 16px;margin:10px}}
+@media print{.bar{display:none}body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="bar"><b>PRUEBAS – REVOLUCIÓN ARGENTINA (1966–1976)</b>
+  <label><input type="checkbox" id="k"> Mostrar respuestas</label>
+  <button onclick="print()">Imprimir</button></div>
+<div id="out"></div>
+<script src="pruebas.js"></script>
+<script src="logica.js"></script>
+<script>
+const esc = Logica.esc;
+// Versión fija: la correcta en su lugar original (1, 2 o 3) según un orden estable por pregunta.
+function render(titulo, preguntas) {
+  let h = `<div class="page"><div class="head"><div><div class="t">HISTORIA – REVOLUCIÓN ARGENTINA</div>Alumno: ______________________</div><div class="num">${titulo}</div></div>`;
+  preguntas.forEach((p, i) => {
+    const pos = p.q.length % 3;                       // posición estable de la correcta
+    const tres = [...p.mal]; tres.splice(pos, 0, p.ok);
+    h += `<div class="q"><div class="qt">${i + 1}. ${esc(p.q)}</div><ol>${[...tres, p.chiste].map(o => `<li class="${o === p.ok ? 'ok' : ''}">${esc(o)}</li>`).join('')}</ol><div class="expl">${esc(p.expl)}</div></div>`;
+  });
+  return h + `</div>`;
+}
+document.getElementById('out').innerHTML =
+  PRUEBAS.map(t => render('PRUEBA ' + String(t.n).padStart(2, '0'), t.preguntas)).join('') +
+  render('BANCO GRAN PRUEBA FINAL ÉPICA', BANCO_FINAL);
+document.getElementById('k').onchange = e => document.body.classList.toggle('keys', e.target.checked);
+</script>
+</body>
+</html>
