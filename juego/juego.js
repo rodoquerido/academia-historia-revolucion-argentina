@@ -1,6 +1,7 @@
 /* =====================================================================
    ACADEMIA DE HISTORIA – juego del profesor Felipe Viña
-   Menú: Prueba rápida · ¡Vamos por todo! (3 prácticas + Gran Prueba Final Épica) · No estudiar
+   Temas: Revolución Argentina (1966–1976) · Debilidades de la democracia (1955–1966)
+   Menú: Prueba rápida · ¡Vamos por todo! (3 prácticas + Gran Prueba Final Épica) · Cambiar de tema · No estudiar
    ===================================================================== */
 (function () {
 'use strict';
@@ -18,9 +19,33 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /* ---------------- almacenamiento (si falla, el juego sigue igual) ---------------- */
 function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
-const state = Object.assign({ name: '', history: [] }, load());
-if (!Array.isArray(state.history)) state.history = [];
+const state = Object.assign({ name: '', hist: {} }, load());
+if (!state.hist || typeof state.hist !== 'object' || Array.isArray(state.hist)) state.hist = {};
+if (Array.isArray(state.history)) { if (!state.hist.revolucion) state.hist.revolucion = state.history; delete state.history; }  // versión anterior
 if (typeof state.name !== 'string') state.name = '';
+
+/* ---------------- temas ---------------- */
+const TEMAS = {
+  revolucion: {
+    id: 'revolucion', nombre: 'Revolución Argentina', fechas: '1966 – 1976',
+    boton: 'Revolución Argentina (1966–1976)', pruebas: PRUEBAS, banco: BANCO_FINAL,
+    chips: ['Onganía', 'Cordobazo', 'Perón'],
+    intro: 'La Revolución Argentina: de Onganía al golpe del 76. ¡Vamos!'
+  },
+  debilidades: {
+    id: 'debilidades', nombre: 'Debilidades de la democracia', fechas: '1955 – 1966',
+    boton: 'Debilidades de la democracia (1955–1966)', pruebas: PRUEBAS_DEB, banco: BANCO_FINAL_DEB,
+    chips: ['Libertadora', 'Frondizi', 'Illia'],
+    intro: 'Las debilidades de la democracia: de la caída de Perón en 1955 al golpe contra Illia en 1966. ¡Tema nuevo!'
+  }
+};
+let tema = TEMAS.revolucion;
+const hist = () => { const h = state.hist[tema.id]; return Array.isArray(h) ? h : (state.hist[tema.id] = []); };
+function usarTema(t) {
+  tema = t;
+  $('logo').textContent = '★ ACADEMIA DE HISTORIA · ' + t.nombre.toUpperCase();
+  $('lnkPruebas').href = 'pruebas.html?tema=' + t.id;
+}
 let noEstudiar = 0;             // veces que tocó "No estudiar" en esta sesión
 
 /* ---------------- sonido 8-bit ---------------- */
@@ -124,7 +149,7 @@ async function askName() {
 function renderExam(items, meta) {
   let h = `<div class="exhead"><div><div class="ttl">${esc(meta.titulo)}</div>
     <div class="sub">Alumno: <b>${esc(state.name)}</b> · ${esc(meta.label)} · ${items.length} preguntas</div></div>
-    <div class="badge${meta.final ? ' epic' : ''}">${meta.final ? '★ FINAL ÉPICA ★' : 'REVOLUCIÓN ARGENTINA'}</div></div>`;
+    <div class="badge${meta.final ? ' epic' : ''}">${meta.final ? '★ FINAL ÉPICA ★' : esc(tema.nombre.toUpperCase())}</div></div>`;
   items.forEach((it, i) => {
     h += `<div class="qcard" id="q${i}"><div class="qn">PREGUNTA ${i + 1} DE ${items.length}</div><div class="qt">${esc(it.q)}</div><div class="ops" role="radiogroup" aria-label="Pregunta ${i + 1}">`;
     it.ops.forEach((o, k) => { h += `<button class="op" role="radio" aria-checked="false" data-i="${i}" data-k="${k}"><span class="n">${k + 1}</span><span>${esc(o)}</span></button>`; });
@@ -233,15 +258,15 @@ function renderCorrection(items, resp, g, meta) {
 
 /* ---------------- tipos de prueba ---------------- */
 function practica(n, label) {
-  const t = PRUEBAS.find(p => p.n === n);
-  state.history.push(n); save();
+  const t = tema.pruebas.find(p => p.n === n);
+  hist().push(n); save();
   return takeExam(t.preguntas.map(p => L.mezclar(p)), {
     titulo: 'PRUEBA ' + pad(n), label,
     intro: `Acá tenés la Prueba ${pad(n)}: ${t.preguntas.length} preguntas. Elegí una opción en cada una y cuando termines, entregá. Ah, y la opción 4... bueno, ya vas a ver.`
   });
 }
 function finalEpica() {
-  return takeExam(L.armarFinal().map(p => L.mezclar(p)), {
+  return takeExam(L.armarFinal(Math.random, tema.banco).map(p => L.mezclar(p)), {
     titulo: 'GRAN PRUEBA FINAL ÉPICA', label: 'Momento de la verdad', final: true,
     intro: `${L.PREG_FINAL} preguntas. Sin apuro, leé bien cada una. ¡A ser un capo en historia!`
   });
@@ -250,7 +275,7 @@ function finalEpica() {
 /* ---------------- flujos ---------------- */
 async function pruebaRapida() {
   await say('¡Prueba rápida! Diez preguntas para calentar la memoria.', 'contento');
-  const [n] = L.elegirPracticas(state.history, 1);
+  const [n] = L.elegirPracticas(hist(), 1, Math.random, tema.pruebas);
   const g = await practica(n, 'Prueba rápida');
   if (g.aprobado) await say(`¡Bien ahí, ${state.name}! Cuando quieras, vamos por todo.`, 'contento');
   else await say('No pasa nada: para eso practicamos. Repasá la corrección y probá de nuevo.', 'basico');
@@ -259,7 +284,7 @@ async function pruebaRapida() {
 async function vamosPorTodo() {
   await say('¡Así me gusta! Vamos por todo: tres pruebas de práctica y después... la Gran Prueba Final Épica.', 'contento');
   while (true) {
-    const ronda = L.elegirPracticas(state.history, 3);
+    const ronda = L.elegirPracticas(hist(), 3, Math.random, tema.pruebas);
     const notas = [];
     notas.push(await practica(ronda[0], 'Práctica 1 de 3'));
     await say('Vamos con la segunda práctica.', 'basico');
@@ -291,23 +316,36 @@ const RETOS = [
 ];
 
 async function menu() {
-  panel(`<div class="k">HOY ESTUDIAMOS</div><div class="t">Revolución Argentina</div><div class="k" style="color:#fff">1966 – 1976</div><div class="row"><span class="chip">Onganía</span><span class="chip">Cordobazo</span><span class="chip">Perón</span></div>`);
-  const opts = [{ label: 'Prueba rápida' }, { label: '¡Vamos por todo!' }];
+  panel(`<div class="k">HOY ESTUDIAMOS</div><div class="t">${esc(tema.nombre)}</div><div class="k" style="color:#fff">${esc(tema.fechas)}</div><div class="row">${tema.chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>`);
+  const opts = [{ label: 'Prueba rápida' }, { label: '¡Vamos por todo!' }, { label: 'Cambiar de tema', cls: 'alt' }];
   if (noEstudiar < RETOS.length) opts.push({ label: 'No estudiar', cls: 'danger' });
   return ask(`¿Qué hacemos hoy, ${state.name}?`, opts, 'basico');
+}
+
+// Felipe ofrece los dos temas de prueba
+async function elegirTema() {
+  panel(`<div class="k">ELEGÍ EL TEMA</div><div class="row"><span class="chip">1955 – 1966</span><span class="chip">1966 – 1976</span></div><div class="k" style="color:#fff">DOS PRUEBAS</div>`);
+  const lista = [TEMAS.debilidades, TEMAS.revolucion];
+  const r = await ask('Tengo dos temas para tomarte prueba. ¿Cuál querés estudiar?',
+    lista.map((t, i) => ({ label: t.boton, cls: i ? 'alt' : '' })), 'basico');
+  usarTema(lista.find(t => t.boton === r));
+  state.tema = tema.id; save();
+  await say(tema.intro, 'contento');
 }
 
 async function main() {
   sheet.classList.remove('on');
   face('basico');
-  panel(`<div class="k">ACADEMIA DE HISTORIA</div><div class="t">Prof. Felipe Viña</div><div class="k" style="color:#fff">REVOLUCIÓN ARGENTINA</div>`);
+  panel(`<div class="k">ACADEMIA DE HISTORIA</div><div class="t">Prof. Felipe Viña</div><div class="k" style="color:#fff">HISTORIA ARGENTINA</div>`);
   if (!state.name) { state.name = await askName(); save(); }
-  await say(`¡Hola, ${state.name}! Soy Felipe Viña, profesor de historia. Hoy vamos a estudiar la Revolución Argentina: de Onganía al golpe del 76.`, 'contento');
+  await say(`¡Hola, ${state.name}! Soy Felipe Viña, profesor de historia.`, 'contento');
   await say('Te prometo que te vas a divertir... pero sobre todo, vas a aprender.', 'basico');
+  await elegirTema();
   while (true) {
     const r = await menu();
     if (r === 'Prueba rápida') await pruebaRapida();
     else if (r === '¡Vamos por todo!') await vamosPorTodo();
+    else if (r === 'Cambiar de tema') await elegirTema();
     else { shake(); blip(140, 0.3, 'sawtooth', 0.05); await say(RETOS[noEstudiar++], 'enojado'); }
   }
 }
@@ -373,6 +411,8 @@ $('reset').onclick = () => {
   $('reset').textContent = '¿SEGURO? TOCÁ OTRA VEZ';
   resetArmado = setTimeout(() => { resetArmado = null; $('reset').textContent = '↺ INICIO'; }, 3000);
 };
+
+tema = TEMAS[state.tema] || TEMAS.revolucion;   // el encabezado queda neutro hasta que Felipe pregunte el tema
 
 // ?festejo en la URL muestra directo la pantalla final (para probarla)
 if (/[?&]festejo\b/.test(location.search)) {

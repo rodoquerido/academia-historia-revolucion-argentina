@@ -38,4 +38,8 @@ const f = L.armarFinal(); eq(f.length, 14, 'final 14'); eq(new Set(f).size, 14, 
 
 // esc
 eq(L.esc('<b>"&'), '&lt;b&gt;&quot;&amp;', 'esc'); eq(L.esc(null), '', 'esc null');
+// otro tema: las funciones aceptan su lista de pruebas y su banco
+e = L.elegirPracticas([], 3, Math.random, PRUEBAS_DEB); eq(new Set(e).size, 3, 'deb: 3 sin repetir'); ok(e.every(n => n >= 1 && n <= 6), 'deb: n válidos');
+e = L.elegirPracticas([1,2,3,4,5], 1, Math.random, PRUEBAS_DEB); eq(e, [6], 'deb: la nunca usada primero');
+const fd = L.armarFinal(Math.random, BANCO_FINAL_DEB); eq(fd.length, 14, 'deb final 14'); ok(fd.every(p => BANCO_FINAL_DEB.includes(p)), 'deb final del banco');
 print('OK logica');

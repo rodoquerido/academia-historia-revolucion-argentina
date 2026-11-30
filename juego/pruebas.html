@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pruebas Revolución Argentina</title>
+<title>Pruebas de Historia</title>
 <style>
 :root{--ink:#1a1a1a;--paper:#fff;--bg:#e9e4d6;--red:#b42a24;--green:#1f7a33}
 *{box-sizing:border-box}
@@ -29,17 +29,29 @@ body.keys .expl{display:block}
 </style>
 </head>
 <body>
-<div class="bar"><b>PRUEBAS – REVOLUCIÓN ARGENTINA (1966–1976)</b>
+<div class="bar"><b id="ttl">PRUEBAS</b>
+  <select id="tema" aria-label="Tema"><option value="debilidades">Debilidades de la democracia (1955–1966)</option><option value="revolucion">Revolución Argentina (1966–1976)</option></select>
   <label><input type="checkbox" id="k"> Mostrar respuestas</label>
   <button onclick="print()">Imprimir</button></div>
 <div id="out"></div>
 <script src="pruebas.js"></script>
+<script src="pruebas-debilidades.js"></script>
 <script src="logica.js"></script>
 <script>
 const esc = Logica.esc;
+const TEMAS = {
+  revolucion: { nombre: 'REVOLUCIÓN ARGENTINA', fechas: '1966–1976', pruebas: PRUEBAS, banco: BANCO_FINAL },
+  debilidades: { nombre: 'DEBILIDADES DE LA DEMOCRACIA', fechas: '1955–1966', pruebas: PRUEBAS_DEB, banco: BANCO_FINAL_DEB }
+};
+const id = (location.search.match(/[?&]tema=(\w+)/) || [])[1];
+const T = TEMAS[id] || TEMAS.revolucion;
+document.getElementById('tema').value = TEMAS[id] ? id : 'revolucion';
+document.getElementById('tema').onchange = e => { location.search = '?tema=' + e.target.value; };
+document.getElementById('ttl').textContent = `PRUEBAS – ${T.nombre} (${T.fechas})`;
+document.title = 'Pruebas ' + T.nombre;
 // Versión fija: la correcta en su lugar original (1, 2 o 3) según un orden estable por pregunta.
 function render(titulo, preguntas) {
-  let h = `<div class="page"><div class="head"><div><div class="t">HISTORIA – REVOLUCIÓN ARGENTINA</div>Alumno: ______________________</div><div class="num">${titulo}</div></div>`;
+  let h = `<div class="page"><div class="head"><div><div class="t">HISTORIA – ${T.nombre}</div>Alumno: ______________________</div><div class="num">${titulo}</div></div>`;
   preguntas.forEach((p, i) => {
     const pos = p.q.length % 3;                       // posición estable de la correcta
     const tres = [...p.mal]; tres.splice(pos, 0, p.ok);
@@ -48,8 +60,8 @@ function render(titulo, preguntas) {
   return h + `</div>`;
 }
 document.getElementById('out').innerHTML =
-  PRUEBAS.map(t => render('PRUEBA ' + String(t.n).padStart(2, '0'), t.preguntas)).join('') +
-  render('BANCO GRAN PRUEBA FINAL ÉPICA', BANCO_FINAL);
+  T.pruebas.map(t => render('PRUEBA ' + String(t.n).padStart(2, '0'), t.preguntas)).join('') +
+  render('BANCO GRAN PRUEBA FINAL ÉPICA', T.banco);
 document.getElementById('k').onchange = e => document.body.classList.toggle('keys', e.target.checked);
 </script>
 </body>

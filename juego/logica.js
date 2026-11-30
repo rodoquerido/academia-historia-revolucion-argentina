@@ -1,6 +1,7 @@
 /* =====================================================================
    Lógica pura del juego (sin DOM): notas, mezcla de opciones y rotación.
-   Usa los globals PRUEBAS y BANCO_FINAL de pruebas.js.
+   Por defecto usa los globals PRUEBAS y BANCO_FINAL de pruebas.js; se le
+   puede pasar la lista de pruebas / el banco de otro tema.
    ===================================================================== */
 const Logica = (function () {
   'use strict';
@@ -39,15 +40,15 @@ const Logica = (function () {
   const fmtNota = n => { const r = Math.round(n * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1).replace('.', ','); };
 
   // Primero las nunca usadas, después las usadas hace más tiempo. Desempate al azar.
-  function elegirPracticas(historial, cant, rnd = Math.random) {
+  function elegirPracticas(historial, cant, rnd = Math.random, pruebas = PRUEBAS) {
     const ultimo = {};
     (Array.isArray(historial) ? historial : []).forEach((n, i) => { ultimo[n] = i; });
-    const ids = barajar(PRUEBAS.map(p => p.n), rnd);
+    const ids = barajar(pruebas.map(p => p.n), rnd);
     ids.sort((a, b) => (ultimo[a] ?? -1) - (ultimo[b] ?? -1));
     return ids.slice(0, cant);
   }
 
-  const armarFinal = (rnd = Math.random) => barajar(BANCO_FINAL, rnd).slice(0, PREG_FINAL);
+  const armarFinal = (rnd = Math.random, banco = BANCO_FINAL) => barajar(banco, rnd).slice(0, PREG_FINAL);
 
   return { APROBADO, PREG_FINAL, esc, mezclar, corregir, fmtNota, elegirPracticas, armarFinal };
 })();
